@@ -331,3 +331,62 @@ class MainActivity : AppCompatActivity() {
 }
 
 // ---------- Board drawing --------
+// ---------- Board drawing ----------
+class LudoView(ctx: Context) : View(ctx) {
+    var game: MainActivity.Game? = null
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    override fun onMeasure(w: Int, h: Int) {
+        val s = minOf(MeasureSpec.getSize(w), MeasureSpec.getSize(h)); setMeasuredDimension(s, s)
+    }
+
+    override fun onDraw(cv: Canvas) {
+        val g = game ?: return
+        val cs = width / 15f
+        fun fill(color: Int) { paint.style = Paint.Style.FILL; paint.color = color }
+        fun cell(r: Int, c: Int, color: Int) {
+            fill(color); cv.drawRect(c * cs, r * cs, (c + 1) * cs, (r + 1) * cs, paint)
+            paint.style = Paint.Style.STROKE; paint.color = 0xFFCFC6B4.toInt(); paint.strokeWidth = 1f
+            cv.drawRect(c * cs, r * cs, (c + 1) * cs, (r + 1) * cs, paint)
+        }
+        fill(CREAM); cv.drawRect(0f, 0f, width.toFloat(), width.toFloat(), paint)
+        arrayOf(intArrayOf(0, 0), intArrayOf(0, 9), intArrayOf(9, 9), intArrayOf(9, 0)).forEachIndexed { k, (r, c) ->
+            fill(COLORS[k]); cv.drawRect(c * cs, r * cs, (c + 6) * cs, (r + 6) * cs, paint)
+            fill(CREAM); cv.drawRect((c + 1) * cs, (r + 1) * cs, (c + 5) * cs, (r + 5) * cs, paint)
+        }
+        PATH.forEachIndexed { i, (r, c) ->
+            val s = START.indexOf(i)
+            cell(r, c, if (s >= 0) COLORS[s] else CREAM)
+            if (i in SAFE && s < 0) {
+                fill(0xFF9A907C.toInt()); paint.textSize = cs * 0.7f; paint.textAlign = Paint.Align.CENTER
+                cv.drawText("★", (c + .5f) * cs, (r + .75f) * cs, paint)
+            }
+        }
+        HOME.forEachIndexed { k, h -> h.forEach { (r, c) -> cell(r, c, COLORS[k]) } }
+        val a = 6 * cs; val b = 9 * cs; val m = 7.5f * cs
+        arrayOf(floatArrayOf(a, a, b, a), floatArrayOf(b, a, b, b), floatArrayOf(b, b, a, b), floatArrayOf(a, b, a, a))
+            .forEachIndexed { k, f ->
+                fill(COLORS[(k + 1) % 4])
+                cv.drawPath(Path().apply { moveTo(f[0], f[1]); lineTo(f[2], f[3]); lineTo(m, m); close() }, paint)
+            }
+        val mv = if (g.phase == "move" && !g.bot[g.cur]) g.movable(g.cur, g.die) else emptyList()
+        val count = HashMap<Int, Int>()
+        for (c in g.pl) for (i in 0..3) {
+            val w = g.where(c, i) ?: continue
+            val key = w[0] * 15 + w[1]; val n = count.getOrDefault(key, 0); count[key] = n + 1
+            val x = (w[1] + .5f) * cs + n * cs * .12f; val y = (w[0] + .5f) * cs - n * cs * .12f
+            val glow = c == g.cur && i in mv
+            val rad = cs * (if (glow) .46f else .36f)
+            fill(Color.WHITE); cv.drawCircle(x, y, rad, paint)
+            fill(COLORS[c]); cv.drawCircle(x, y, rad * .78f, paint)
+            val ic = icon((context as MainActivity).tokSkin)
+            if (ic.isNotEmpty()) { fill(Color.WHITE); paint.textSize = rad * 1.1f; paint.textAlign = Paint.Align.CENTER; cv.drawText(ic, x, y + rad * .38f, paint) }
+            if (glow) { paint.style = Paint.Style.STROKE; paint.color = Color.BLACK; paint.strokeWidth = cs * .08f; cv.drawCircle(x, y, rad, paint) }
+        }
+    }
+
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (e.action == MotionEvent.ACTION_UP) { val cs = width / 15f; game?.tap((e.y / cs).toInt(), (e.x / cs).toInt()) }
+        return true
+    }
+}
