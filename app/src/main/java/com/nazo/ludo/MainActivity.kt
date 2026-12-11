@@ -62,6 +62,84 @@ class MainActivity : AppCompatActivity() {
     lateinit var xpBar: ProgressBar
 
     override fun onCreate(b: Bundle?) { super.onCreate(b); load(); showHome() }
+        // ---------- New home with bottom menu ----------
+    var tab = 2
+    fun showHome() {
+        val root = screen().apply { setPadding(0, dp(40), 0, 0) }
+        val top = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), 0, dp(16), 0) }
+        header(top); root.addView(top)
+        val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(8), dp(16), dp(8)) }
+        root.addView(ScrollView(this).apply { addView(page) }, LinearLayout.LayoutParams(-1, 0, 1f))
+        when (tab) { 0 -> eventsPage(page); 1 -> hubPage(page); 2 -> battlePage(page); 3 -> chatPage(page); else -> profilePage(page) }
+        val nav = LinearLayout(this).apply { setBackgroundColor(0xFF0B2A27.toInt()) }
+        listOf("🎁\nEvents", "🛍️\nGame Hub", "⚔️\nBattle", "💬\nChat", "👤\nSocial").forEachIndexed { i, s ->
+            nav.addView(Button(this).apply {
+                text = s; textSize = 12f; isAllCaps = false
+                setTextColor(if (i == tab) 0xFFF2B705.toInt() else Color.WHITE)
+                setBackgroundColor(if (i == tab) 0xFF1E5A54.toInt() else 0)
+                setOnClickListener { tab = i; showHome() }
+            }, LinearLayout.LayoutParams(0, dp(72), 1f))
+        }
+        root.addView(nav)
+        setContentView(root)
+        if (tab == 2 && canClaim()) daily()
+    }
+    fun head(p: LinearLayout, s: String) = p.addView(label(s))
+    fun battlePage(p: LinearLayout) {
+        head(p, "Battle ⚔️")
+        p.addView(btn("2 & 4 Players 🎲", 0xFFE0A100.toInt()) { showModes() })
+        p.addView(btn("Private & Local 👥", COLORS[3]) {
+            AlertDialog.Builder(this).setTitle("Play on one phone")
+                .setItems(arrayOf("2 players", "4 players")) { _, w -> showGame(if (w == 0) "2" else "4") }.show()
+        })
+        p.addView(row(btn("Team", 0xFF7E57C2.toInt()) { soon() }, btn("Tournament", COLORS[1]) { soon() }, btn("VIP Room", COLORS[0]) { soon() }))
+    }
+    fun eventsPage(p: LinearLayout) {
+        head(p, "Events 🎁")
+        p.addView(btn(if (canClaim()) "Daily reward 🎁 (ready!)" else "Daily reward 🎁", 0xFFD99A00.toInt()) { daily() })
+        p.addView(btn(if (spinDay != dayStr()) "Lucky spin 🎡 (free!)" else "Lucky spin 🎡", 0xFF00897B.toInt()) { spin() })
+        head(p, "Daily tasks 📋")
+        resetTasks()
+        TASKS.forEachIndexed { i, (name, goal) ->
+            val done = tasks[i] >= goal
+            p.addView(btn("$name   ${tasks[i]}/$goal   ${if (claimed[i]) "✓" else if (done) "Claim 🪙 200" else "🪙 200"}",
+                if (done && !claimed[i]) COLORS[1] else 0xFF2A5B56.toInt()) {
+                if (done && !claimed[i]) { claimed[i] = true; coins += 200; save(); toast("+200 🪙"); showHome() }
+            })
+        }
+        val all = claimed.take(5).all { it }
+        p.addView(btn(if (claimed[5]) "All done ✓" else "Complete all: 💎 10", if (all && !claimed[5]) 0xFFD99A00.toInt() else 0xFF2A5B56.toInt()) {
+            if (all && !claimed[5]) { claimed[5] = true; gems += 10; save(); toast("+10 💎"); showHome() }
+        })
+    }
+    fun hubPage(p: LinearLayout) {
+        head(p, "Game Hub 🛍️")
+        p.addView(btn("Store: dice, tokens, boards", 0xFFE67E22.toInt()) { showStore() })
+        p.addView(btn("Ludo 🎲", COLORS[1]) { tab = 2; showHome() })
+        p.addView(btn("More games: coming soon", 0xFF2A5B56.toInt()) { soon() })
+    }
+    fun chatPage(p: LinearLayout) {
+        head(p, "Chat 💬")
+        p.addView(TextView(this).apply {
+            text = "Chat rooms and voice need online accounts. They will come after the login step."
+            textSize = 16f; setTextColor(Color.WHITE); setPadding(0, dp(12), 0, 0)
+        })
+    }
+    fun profilePage(p: LinearLayout) {
+        val name = prefs.getString("name", "Player") ?: "Player"
+        head(p, "👤 $name")
+        p.addView(TextView(this).apply {
+            text = "Level $lv\n🪙 $coins coins\n💎 $gems diamonds\nItems owned: ${owned.size}"
+            textSize = 18f; setTextColor(Color.WHITE); setPadding(0, dp(8), 0, 0)
+        })
+        p.addView(btn("Change name ✏️", COLORS[3]) {
+            val input = EditText(this).apply { setText(name) }
+            AlertDialog.Builder(this).setTitle("Your name").setView(input)
+                .setPositiveButton("Save") { _, _ -> prefs.edit().putString("name", input.text.toString().take(16)).apply(); showHome() }
+                .setNegativeButton("Cancel", null).show()
+        })
+        p.addView(btn("Friends: coming with online play", 0xFF2A5B56.toInt()) { soon() })
+    }
 
     // ---------- Save data: diamonds, level, XP, daily streak ----------
     fun load() = prefs.run {
@@ -115,8 +193,8 @@ class MainActivity : AppCompatActivity() {
         refresh()
     }
 
-    // ---------- Home screen ----------
-    fun showHome() {
+    // ----------fun showHome ----------
+        fun oldHome() {
         val root = screen().apply { gravity = Gravity.CENTER }
         header(root)
         root.addView(btn("2 & 4 Players 🎲", 0xFFE0A100.toInt()) { showModes() })
