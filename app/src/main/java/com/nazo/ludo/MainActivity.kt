@@ -379,7 +379,7 @@ class MainActivity : AppCompatActivity() {
             if (!bot[c]) { if (h.isNotEmpty()) { gain(10); task(2, h.size) }; if (np == 56) { gain(20); task(4) } }
             if (t[c].count { it == 56 } >= (if (gm == 1) 2 else 4)) {
                 over = true
-                task(0)
+                task(0); eventsGameDone(!bot[c])
                 if (!bot[c]) { coins += if (bot[1]) fee * pl.size else 100; task(1); gain(if (bot[1]) 100 * mul else 50) }
                 else if (bot[1]) gain(20 * mul)
                 say("${NAMES[c]} wins! 🎉"); update(); return
