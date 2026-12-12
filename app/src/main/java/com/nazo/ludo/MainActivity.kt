@@ -94,7 +94,7 @@ class MainActivity : AppCompatActivity() {
         })
         p.addView(row(btn("Team", 0xFF7E57C2.toInt()) { soon() }, btn("Tournament", COLORS[1]) { soon() }, btn("VIP Room", COLORS[0]) { soon() }))
     }
-    fun eventsPage(p: LinearLayout) {
+    fun oldEventsPage(p: LinearLayout) {
         head(p, "Events 🎁")
         p.addView(btn(if (canClaim()) "Daily reward 🎁 (ready!)" else "Daily reward 🎁", 0xFFD99A00.toInt()) { daily() })
         p.addView(btn(if (spinDay != dayStr()) "Lucky spin 🎡 (free!)" else "Lucky spin 🎡", 0xFF00897B.toInt()) { spin() })
