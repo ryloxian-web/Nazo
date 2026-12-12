@@ -352,7 +352,7 @@ class MainActivity : AppCompatActivity() {
         }
         fun roll() {
             if (phase != "roll" || over) return
-            val c = cur; die = Random.nextInt(1, 7); dice.text = icon(diceSkin) + die
+            val c = cur; die = Random.nextInt(1, 7); rollDiceAnim(dice, die, diceSkin)
             if (die == 6 && !bot[c]) task(3)
             sixes = if (die == 6) sixes + 1 else 0
             if (sixes == 3) { say("${NAMES[c]} rolled three 6s. Turn skipped."); phase = "wait"; update(); ui.postDelayed({ next(false) }, 1100); return }
