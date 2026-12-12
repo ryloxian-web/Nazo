@@ -38,6 +38,7 @@ data class Item(val id: String, val name: String, val icon: String, val price: I
 val ITEMS = listOf(
     Item("d0", "Classic dice", "🎲", 0, false), Item("d1", "Fire dice", "🔥", 2000, false),
     Item("d2", "Ice dice", "❄️", 3000, false), Item("d3", "Royal dice", "👑", 30, true),
+    Item("d4", "Lightning dice", "⚡", 4000, false), Item("d5", "Rainbow dice", "🌈", 60, true),
     Item("t0", "Classic tokens", "", 0, false), Item("t1", "Star tokens", "⭐", 2500, false),
     Item("t2", "Heart tokens", "❤️", 4000, false), Item("t3", "Ball tokens", "⚽", 40, true),
     Item("b0", "Emerald board", "🌿", 0, false), Item("b1", "Night board", "🌙", 3000, false),
